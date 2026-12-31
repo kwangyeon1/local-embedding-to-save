@@ -1,0 +1,10 @@
+# Windows x64 / Linux x86_64용 CPU PyTorch를 README 순서대로 먼저 설치합니다.
+torch==2.8.0+cpu
+sentence-transformers==5.1.0
+transformers==4.55.4
+huggingface-hub==0.34.4
+tokenizers==0.21.4
+safetensors==0.6.2
+numpy==2.2.6
+sqlite-vec==0.1.6
+psutil==7.2.2
