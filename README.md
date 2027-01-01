@@ -15,7 +15,7 @@ Python **3.12 64비트**와 Git을 준비하세요. 아래 설치 명령은 Wind
 
 ### Windows PowerShell
 
-**Windows 사전 준비** — PyTorch CPU 버전도 Microsoft Visual C++ v14 x64 런타임이 필요합니다. 설치되어 있지 않다면 [Microsoft 공식 x64 설치 파일](https://aka.ms/vc14/vc_redist.x64.exe)을 실행하세요. [지원 환경 및 버전 안내](https://learn.microsoft.com/ko-kr/cpp/windows/latest-supported-vc-redist)에서 자세한 내용을 확인할 수 있습니다. 이 런타임은 Windows에 설치하며 `pip install -r requirements.txt`로 설치되지 않습니다.
+**Microsoft Visual C++ Redistributable 설치** — [Microsoft 공식 x64 설치 파일](https://aka.ms/vc14/vc_redist.x64.exe)을 내려받아 실행하고, 사용 조건에 동의한 뒤 **설치**를 누르세요. 재부팅 요청이 나오면 재부팅한 뒤 진행하세요. 최신 x64 버전이 이미 설치되어 있으면 이 단계를 건너뛰세요.
 
 가상환경의 python.exe를 직접 실행하므로 스크립트 실행 정책을 바꿀 필요가 없습니다. 이미 복제한 폴더를 열었다면 첫 두 줄은 건너뜁니다.
 
@@ -27,16 +27,6 @@ py -3.12 -m venv .venv  # 이 프로젝트만 쓸 파이썬 환경을 만듭니�
 .\.venv\Scripts\python.exe -m pip install torch==2.8.0+cpu --index-url https://download.pytorch.org/whl/cpu  # CPU 전용입니다.
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt  # 검색과 메모리 측정에 필요한 패키지를 받습니다.
 ```
-
-**모델 다운로드 전 확인** — 아래 명령으로 PyTorch를 불러와 CPU 연산을 실행하세요. 이미 패키지를 설치했다면 여기부터 진행하세요.
-
-~~~powershell
-.\.venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.ones(1, device='cpu'))"  # 버전과 CPU 연산 결과를 확인합니다.
-~~~
-
-`2.8.0+cpu tensor([1.])`가 출력되면 다음 단계로 진행하세요. 01단계는 SQLite 기능만 검사합니다.
-
-> **`WinError 126`과 `c10.dll` 오류** — Visual C++ 경고가 함께 나오면 위 x64 런타임을 설치하거나 복구하세요. 재부팅을 요청받으면 재부팅한 뒤 같은 확인 명령을 다시 실행하세요. 그래도 실패하면 다른 DLL 누락도 가능하므로 전체 오류를 확인하세요. 이미 01단계를 통과했다면 확인 명령이 성공한 뒤 02단계부터 재개하세요. 기존 모델 파일은 그대로 두세요.
 
 아래 여섯 줄을 **한 줄씩** 실행하세요. 오류가 나면 그 단계에서 멈추고 하단의 해결 방법을 확인하세요.
 
