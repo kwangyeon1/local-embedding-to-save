@@ -15,20 +15,52 @@ Python **3.12 64비트**와 Git을 준비하세요. 아래 설치 명령은 Wind
 
 ### Windows PowerShell
 
-**Microsoft Visual C++ Redistributable 설치 여부와 버전 확인**
+**Microsoft Visual C++ Redistributable v14 (x64)**
 
-1. **Windows 키 + R**을 누르고 `appwiz.cpl`을 입력한 뒤 **Enter**를 누르세요.
-2. **프로그램 및 기능**에서 `Microsoft Visual C++`을 검색하세요. 이름에 **Redistributable**과 **(x64)**가 있는 항목을 찾아 **버전** 열에 `14.`로 시작하는 번호가 있는지 확인하세요.
-3. 아래 표에 따라 진행하세요. 버전을 비교할 때는 [Microsoft 공식 x64 설치 파일](https://aka.ms/vc14/vc_redist.x64.exe)을 내려받아 **우클릭 → 속성 → 자세히 → 파일 버전**을 확인하세요.
+이 실습의 `torch==2.8.0+cpu` Windows x64 패키지는 [Visual C++ 런타임 DLL을 사용합니다](https://github.com/pytorch/pytorch/blob/v2.8.0/torch/__init__.py#L234-L248). [Microsoft의 최소 호환 조건](https://learn.microsoft.com/ko-kr/cpp/windows/latest-supported-vc-redist)은 프로그램을 빌드한 MSVC 도구와 같거나 더 최신인 런타임입니다. [PyTorch 2.8.0 빌드 설정](https://github.com/pytorch/pytorch/blob/v2.8.0/.ci/pytorch/windows/internal/vs2022_install.ps1)은 `VC.Redist.14.Latest`를 지정하며, 이 CPU 패키지의 정확한 최소 빌드 번호는 확인되지 않았습니다. 이 실습에서는 **최신 v14 x64**를 권장합니다.
 
-| 확인 결과 | 조치 |
-|---|---|
-| x64 14.x가 없거나 x86만 있음 | 공식 x64 설치 파일을 실행하고 **설치**를 선택하세요. |
-| 설치된 x64 14.x가 공식 설치 파일보다 오래됨 | 기존 버전을 지우지 말고 공식 설치 파일을 실행해 **업데이트**하는 것을 권장합니다. |
-| 설치된 버전이 같거나 더 높음 | 재설치 없이 다음 단계로 진행하세요. |
-| 최신 버전인데도 Visual C++ 런타임 누락 경고가 뜸 | **프로그램 및 기능**에서 해당 x64 항목을 선택하고 **변경 → 복구**를 실행하세요. 복구해도 같은 경고가 계속되면 공식 x64 패키지를 다시 설치하세요. |
+**1. 설치 여부와 업데이트 확인**
 
-이 실습의 `torch==2.8.0+cpu` Windows 배포본은 정확한 최소 런타임 빌드 번호가 확인되지 않아 [Microsoft가 권장하는 최신 v14 x64](https://learn.microsoft.com/ko-kr/cpp/windows/latest-supported-vc-redist)를 기준으로 안내합니다. 재부팅 요청이 나오면 재부팅한 뒤 진행하세요.
+```powershell
+winget list --id "Microsoft.VCRedist.2015+.x64" --exact --source winget  # 설치된 버전과 업데이트 가능 여부를 확인합니다.
+```
+
+- **설치된 버전만 표시**되면 아래 설치 과정을 건너뛰고 가상환경을 만드세요.
+- **업데이트 가능한 버전도 표시**되면 아래 업데이트 명령을 사용하세요.
+- **일치하는 패키지가 없으면** Windows 키 + R → `appwiz.cpl` → **프로그램 및 기능**에서 `Microsoft Visual C++`을 검색하세요. **Redistributable (x64)** 항목의 **버전**이 `14.`로 시작하는지 확인하세요. x86만 있으면 x64도 설치해야 합니다.
+
+**2. 필요한 경우에만 설치 또는 업데이트**
+
+x64 14.x가 없으면 다음 명령을 실행하세요.
+
+```powershell
+winget install --id "Microsoft.VCRedist.2015+.x64" --exact --source winget  # x64 런타임을 설치합니다.
+```
+
+업데이트가 표시된 경우에는 다음 명령만 실행하세요.
+
+```powershell
+winget upgrade --id "Microsoft.VCRedist.2015+.x64" --exact --source winget  # 기존 x64 런타임을 업데이트합니다.
+```
+
+<details>
+<summary>WinGet이 없거나 설치된 x64 런타임을 인식하지 못할 때</summary>
+
+`appwiz.cpl`에서 위와 같이 확인하세요. 설치나 업데이트가 필요하면 아래 블록을 PowerShell에 한 번에 붙여 넣으세요. Microsoft 공식 설치 창이 열리면 **설치** 또는 **업데이트**를 선택하세요.
+
+```powershell
+& {  # 오류가 발생하면 설치 블록 전체를 중단합니다.
+    $installer = Join-Path $env:TEMP "vc_redist.x64.exe"  # 임시 폴더에 설치 파일을 저장합니다.
+    Invoke-WebRequest -UseBasicParsing -Uri "https://aka.ms/vc14/vc_redist.x64.exe" -OutFile $installer -ErrorAction Stop  # Microsoft에서 x64 설치 파일을 받습니다.
+    $signature = Get-AuthenticodeSignature -FilePath $installer  # 다운로드한 파일의 디지털 서명을 읽습니다.
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|,\s*)CN=Microsoft Corporation(,|$)') { throw "Microsoft 서명을 확인할 수 없습니다." }  # 발행자가 확인되지 않으면 중단합니다.
+    Start-Process -FilePath $installer -Wait  # 설치 창이 닫힐 때까지 기다립니다.
+}  # 설치 블록을 마칩니다.
+```
+
+</details>
+
+재부팅 요청이 나오면 재부팅하세요. 최신 버전에서도 Visual C++ 누락 경고가 계속되면 `appwiz.cpl`에서 해당 x64 항목을 선택해 **변경 → 복구**를 실행하세요.
 
 가상환경의 python.exe를 직접 실행하므로 스크립트 실행 정책을 바꿀 필요가 없습니다. 이미 복제한 폴더를 열었다면 첫 두 줄은 건너뜁니다.
 
