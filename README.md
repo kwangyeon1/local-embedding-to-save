@@ -31,7 +31,15 @@ winget list --id "Microsoft.VCRedist.2015+.x64" --exact --source winget  # 설�
 
 **2. 필요한 경우에만 설치 또는 업데이트**
 
-x64 14.x가 없으면 다음 명령을 실행하세요.
+**같은 항목에 `x64`와 버전 `14.x`가 모두 표시되는지** 확인하세요. 예를 들어 `appwiz.cpl`에서 다음과 같이 보이면 기존 항목은 그대로 두고 **`winget install`**로 v14 x64를 추가하세요.
+
+| 프로그램 및 기능에 표시된 항목 | 실행할 명령 |
+|---|---|
+| Visual C++ 2015 **x86** (14.0.23026.0)만 있음 | `winget install` |
+| **x64**가 있지만 2010 (10.x), 2012 (11.x) 등 구버전만 있음 | `winget install` |
+| 2015 **x86** (14.x)과 2012 **x64** (11.x)가 함께 있고 **x64 14.x**는 없음 | `winget install` |
+
+위 세 경우 모두 아래 명령을 한 번만 실행하세요.
 
 ```powershell
 winget install --id "Microsoft.VCRedist.2015+.x64" --exact --source winget  # x64 런타임을 설치합니다.
