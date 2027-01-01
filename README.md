@@ -17,22 +17,18 @@ Python **3.12 64비트**와 Git을 준비하세요. 아래 설치 명령은 Wind
 
 **Microsoft Visual C++ Redistributable 설치 여부와 버전 확인**
 
-먼저 **64비트 PowerShell**에서 아래 명령을 실행하세요. Windows에 등록된 v14 **x64** 런타임 버전만 조회합니다.
+1. **Windows 키 + R**을 누르고 `appwiz.cpl`을 입력한 뒤 **Enter**를 누르세요.
+2. **프로그램 및 기능**에서 `Microsoft Visual C++`을 검색하세요. 이름에 **Redistributable**과 **(x64)**가 있는 항목을 찾아 **버전** 열에 `14.`로 시작하는 번호가 있는지 확인하세요.
+3. 아래 표에 따라 진행하세요. 버전을 비교할 때는 [Microsoft 공식 x64 설치 파일](https://aka.ms/vc14/vc_redist.x64.exe)을 내려받아 **우클릭 → 속성 → 자세히 → 파일 버전**을 확인하세요.
 
-```powershell
-$vc = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue  # x64 설치 정보를 읽습니다.
-if ($vc.Installed -eq 1 -and $vc.Version) { "설치된 x64 버전 $($vc.Version)" } else { "x64 설치 정보 확인 필요" }  # 설치 상태를 표시합니다.
-```
+| 확인 결과 | 조치 |
+|---|---|
+| x64 14.x가 없거나 x86만 있음 | 공식 x64 설치 파일을 실행하고 **설치**를 선택하세요. |
+| 설치된 x64 14.x가 공식 설치 파일보다 오래됨 | 기존 버전을 지우지 말고 공식 설치 파일을 실행해 **업데이트**하는 것을 권장합니다. |
+| 설치된 버전이 같거나 더 높음 | 재설치 없이 다음 단계로 진행하세요. |
+| 최신 버전인데도 Visual C++ 런타임 누락 경고가 뜸 | **프로그램 및 기능**에서 해당 x64 항목을 선택하고 **변경 → 복구**를 실행하세요. 복구해도 같은 경고가 계속되면 공식 x64 패키지를 다시 설치하세요. |
 
-이 실습의 `torch==2.8.0+cpu`는 Windows에서 Visual C++ 런타임을 사용합니다. [Microsoft 호환 기준](https://learn.microsoft.com/ko-kr/cpp/windows/latest-supported-vc-redist)에 따르면 런타임은 모듈을 빌드한 도구와 같거나 더 최신 버전이어야 합니다. 이 배포본의 정확한 최소 빌드 번호는 확인되지 않아 최신 v14 x64를 권장합니다.
-
-[Microsoft 공식 x64 설치 파일](https://aka.ms/vc14/vc_redist.x64.exe)을 내려받고 **우클릭 → 속성 → 자세히 → 파일 버전**에서 버전을 확인하세요. 설치된 버전과 비교할 때 앞의 `v`는 빼고 숫자를 왼쪽부터 비교하세요.
-
-- **x64 설치 정보 확인 필요** — Windows 설정의 설치된 앱에서 Visual C++ Redistributable (x64) 14.x를 찾으세요. x86만 있거나 x64 14.x가 없으면 내려받은 파일을 실행해 **설치**하세요. x64 14.x가 있다면 표시된 버전으로 아래 기준을 적용하세요.
-- **설치된 버전이 더 낮음** — 기존 버전을 제거하지 말고 내려받은 파일을 실행해 **업데이트**하세요. 구버전이 모두 호환되지 않는다는 뜻은 아닙니다.
-- **같거나 더 높음** — 재설치 없이 다음 단계로 진행하세요. 최신 버전에서도 Visual C++ 누락 경고가 뜨면 설치된 앱에서 해당 x64 항목의 **수정 → 복구**를 선택하세요.
-
-설치나 업데이트 후 재부팅 요청이 나오면 재부팅한 뒤 진행하세요.
+이 실습의 `torch==2.8.0+cpu` Windows 배포본은 정확한 최소 런타임 빌드 번호가 확인되지 않아 [Microsoft가 권장하는 최신 v14 x64](https://learn.microsoft.com/ko-kr/cpp/windows/latest-supported-vc-redist)를 기준으로 안내합니다. 재부팅 요청이 나오면 재부팅한 뒤 진행하세요.
 
 가상환경의 python.exe를 직접 실행하므로 스크립트 실행 정책을 바꿀 필요가 없습니다. 이미 복제한 폴더를 열었다면 첫 두 줄은 건너뜁니다.
 
